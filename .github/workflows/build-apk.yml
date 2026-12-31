@@ -23,13 +23,20 @@ jobs:
       - name: Configure Android SDK
         shell: bash
         run: |
+          export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          export ANDROID_HOME="$ANDROID_SDK_ROOT"
           mkdir -p "$ANDROID_SDK_ROOT/licenses"
           printf '%s\n' \
             'd56f5187479451eabf01fb78af6dfcb131a6481e' \
             '24333f8a63b6825ea9c5514f83c2829b004d1fee' \
             '84831b9409646a918e30573bab4c9c91346d8b3f' \
             > "$ANDROID_SDK_ROOT/licenses/android-sdk-license"
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          SDKMANAGER=$(find "$ANDROID_SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)
+          if [[ -z "$SDKMANAGER" ]]; then
+            echo "sdkmanager was not found under $ANDROID_SDK_ROOT/cmdline-tools"
+            exit 1
+          fi
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
